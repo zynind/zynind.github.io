@@ -1,9 +1,34 @@
+import "@fontsource/dela-gothic-one/latin-400.css";
+import "@fontsource/zen-kaku-gothic-new/latin-400.css";
+import "@fontsource/zen-kaku-gothic-new/latin-500.css";
+import "@fontsource/zen-kaku-gothic-new/latin-700.css";
 import "./globals.css";
+import { motionCss, paletteCss } from "../lib/scene.mjs";
+
+const title = "Muhammad Zainal Muttaqin, computer vision";
+const description = "Computer vision research assistant in Indonesia. I detect and count oil palm fruit bunches, and you can try the detector in your browser.";
 
 export const metadata = {
-  title: "Muhammad Zainal Muttaqin",
-  description: "Computer vision research assistant in Banjarbaru, Indonesia. Oil palm bunch detection and counting, a detector you can run in the browser, and the tools behind the SawitMVC dataset.",
+  metadataBase: new URL("https://zynind.github.io/"),
+  title,
+  description,
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: "Muhammad Zainal Muttaqin",
+    title,
+    description,
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Illustration of a person photographing an oil palm, with the words: I teach phones to count palm fruit." }],
+  },
+  twitter: { card: "summary_large_image", title, description, images: ["/og.png"] },
 };
+
+const themeCss = `
+:root{${paletteCss("day")}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){${paletteCss("night")}}}
+:root[data-theme="dark"]{${paletteCss("night")}}
+${motionCss}`;
 
 // Apply the saved theme before first paint so the page does not flash.
 const themeInit = `try{var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}`;
@@ -13,12 +38,7 @@ export default function RootLayout({ children }) {
     <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInit }} />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Public+Sans:wght@400;500;600&display=swap"
-          rel="stylesheet"
-        />
+        <style dangerouslySetInnerHTML={{ __html: themeCss }} />
       </head>
       <body>{children}</body>
     </html>

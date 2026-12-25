@@ -1,12 +1,17 @@
-# Portfolio website
+# Portfolio source
 
-Next.js 15 static site. All content lives in `data/profile.js` and `data/projects.js`; edit those, not the pages.
+Next.js 15 static export.
+
+- `data/site.js`: all project, paper and experience content.
+- `app/`: the page, the browser demo and the styles.
+- `lib/scene.mjs`: the opening scene, original artwork drawn as SVG.
+- `scripts/build-banners.mjs`: flattens the scene into SVG banners.
+- `DESIGN.md`: colour, type, layout and motion decisions.
 
 ```bash
 npm install
-npm run dev        # http://localhost:3456
-npm run build      # static HTML in ./out
+npm run dev     # http://localhost:3456
+npm run build   # static files in ./out
 ```
 
-Deploy: push to GitHub and import in Vercel (zero config), or for GitHub Pages build with
-`BASE_PATH=/<repo-name> npm run build` and publish `out/`.
+To publish, copy the contents of `out/` to the repository root.

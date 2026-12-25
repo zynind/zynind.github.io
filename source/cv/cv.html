@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Muhammad Zainal Muttaqin - CV</title>
+<style>
+@page { size: A4; margin: 14mm 17mm; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font: 9.5pt/13.04pt Helvetica, Arial, sans-serif; color: #16201a; font-kerning: none; font-variant-ligatures: none; }
+a { color: inherit; text-decoration: none; }
+h1 { font-size: 19pt; line-height: 24pt; }
+.headline { font-size: 10.5pt; line-height: 16pt; font-weight: bold; color: #1e4d35; }
+.contact { font-size: 9pt; line-height: 12.47pt; color: #5f6760; }
+h2 { font-size: 10.5pt; line-height: 15pt; color: #1e4d35; margin: 7pt -2.83pt 4pt; padding: 0 2.83pt 1pt; border-bottom: 0.85pt solid #1e4d35; break-after: avoid; }
+.row { display: flex; justify-content: space-between; align-items: baseline; break-after: avoid; }
+h3 { font-size: 10pt; line-height: 14pt; }
+.meta { font-size: 9pt; color: #5f6760; }
+.org { font-size: 9pt; font-style: italic; color: #5f6760; break-after: avoid; }
+ul { list-style: none; }
+li { padding-left: 14.17pt; text-indent: -8.5pt; break-inside: avoid; }
+.d { display: inline-block; width: 5.86pt; text-indent: 0; }
+ul + .row { margin-top: 1pt; }
+.exp ul { margin-bottom: 3pt; }
+</style>
+</head>
+<body>
+<h1>MUHAMMAD ZAINAL MUTTAQIN</h1>
+<p class="headline">Computer Vision &amp; Machine Learning | Python | Data | Software</p>
+<p class="contact">Pelaihari, South Kalimantan, Indonesia (open to relocation and remote work) | +62 877-7865-1293 |<br>
+<a href="mailto:mz.muttaqin1@gmail.com">mz.muttaqin1@gmail.com</a><br>
+Portfolio and live demo: <a href="https://zynind.github.io/">zynind.github.io</a> | <a href="https://www.linkedin.com/in/muhammad-zainal-muttaqin">linkedin.com/in/muhammad-zainal-muttaqin</a> |<br>
+<a href="https://github.com/zynind">github.com/zynind</a> | <a href="https://scholar.google.com/citations?user=xDs3c9wAAAAJ">scholar.google.com/citations?user=xDs3c9wAAAAJ</a></p>
+<h2>SUMMARY</h2>
+<p>Computer Science graduate (GPA 3.81/4.00) and research assistant in computer vision with about one year of full-time research experience. I collect and label field data, train and benchmark detectors, and turn the results into tools people use: a REST API, a model that runs in the browser, and an Android app for field data collection. First author of two IEEE conference papers and co-author of two journal papers. I check results carefully, report where models fail, and learn new tools quickly. Looking for AI/ML, data or software roles in Indonesia, remote or abroad.</p>
+<h2>EXPERIENCE</h2>
+<div class="exp">
+<div class="row"><h3>Research Assistant - Computer Vision / Machine Learning</h3><span class="meta">Dec 2025 - Present</span></div>
+<p class="org">Universitas Lambung Mangkurat, Banjarbaru (Contract)</p>
+<ul>
+<li><span class="d">-</span> Trained YOLO26 detectors that find oil palm fruit bunches and grade ripeness B1-B4 on SawitMVC (953 trees, 3,992 photos); the YOLO26n model ships in the lab's Android app and in my public API and browser demo.</li>
+<li><span class="d">-</span> Benchmarked de-duplication methods for counting bunches per tree from 4-8 side photos (29 rules, SVM and random-forest counters): 96.1% of trees within one bunch per grade with correct detections, 71.6% end-to-end <span style="white-space:nowrap">(first-author</span> paper, IEEE ICIC 2026).</li>
+<li><span class="d">-</span> Ran 80+ tracked experiments (YOLO26, RT-DETR, RF-DETR; RGB vs RGB+depth); found a temporal shift between capture campaigns that would have inflated results. Built a fixed benchmark protocol over 11 architectures x 2 seeds.</li>
+<li><span class="d">-</span> Built and quality-checked the multi-view SawitMVC dataset and its annotation tools (Data in Brief, 2026); contributed to a few-shot glucose prediction study (Artificial Intelligence in Health, 2026).</li>
+</ul>
+<div class="row"><h3>Freelancer - Data, Writing &amp; Translation</h3><span class="meta">2026 - Present</span></div>
+<p class="org">Fastwork.id</p>
+<ul>
+<li><span class="d">-</span> Data research and English-Indonesian document projects with clear written reports.</li>
+</ul>
+<div class="row"><h3>AI Trainee - Artificial Intelligence for Jobs (MSIB Batch 5)</h3><span class="meta">2023</span></div>
+<p class="org">Orbit Future Academy</p>
+<ul>
+<li><span class="d">-</span> Machine learning, deep learning, computer vision and NLP programme with a team capstone (Flask web app).</li>
+</ul>
+</div>
+<h2>SELECTED PROJECTS</h2>
+<div class="row"><h3>Sawit Vision API + in-browser demo</h3><span class="meta">Personal, solo</span></div>
+<ul>
+<li><span class="d">-</span> Served my YOLO26n detector with FastAPI and ONNX Runtime (letterbox and NMS rewritten in NumPy, no PyTorch), SQLite logging, pytest in GitHub Actions and Docker: 37 ms per photo on Apple M1. The same model runs in the browser with ONNX Runtime Web (WebGPU). On 568 unseen field photos it put 2 boxes on ground/trunk where the older YOLOv8n put 216.</li>
+</ul>
+<div class="row"><h3>PalmAnnotate - annotation and field data collection</h3><span class="meta">ULM SawitMVC lab</span></div>
+<ul>
+<li><span class="d">-</span> Offline web app to correct YOLO boxes and link the same bunch across sides; rebuilt as an Android app (Kotlin, Jetpack Compose, Room, Hilt, CameraX, Orbbec depth camera, GPS, on-device ONNX detection), built and released by CI.</li>
+</ul>
+<div class="row"><h3>RumahSakitKu - hospital information system</h3><span class="meta">Personal, solo</span></div>
+<ul>
+<li><span class="d">-</span> Laravel 12 + Filament 4 + MySQL: 25 modules (registration, ER, inpatient, lab, radiology, pharmacy, billing, audit log), BPJS and SatuSehat API client services, queued jobs and 64 test files.</li>
+</ul>
+<div class="row"><h3>TranslationTXT, Priva Chat, automation</h3><span class="meta">Personal</span></div>
+<ul>
+<li><span class="d">-</span> LLM translator for long texts (OpenAI-compatible, Anthropic, Gemini; chunking and parallel runs, Next.js/TypeScript); end-to-end encrypted chat (libsodium, Convex); Gemini receipt reader to Google Sheets (Flask, team of two); Google Apps Script report sent to WhatsApp (collaboration). Personal assistant built on Hermes Agent and OpenClaw.</li>
+</ul>
+<div class="row"><h3><a href="https://congcard.vercel.app">CongCard</a> - real-time multiplayer card game</h3><span class="meta">Personal</span></div>
+<ul>
+<li><span class="d">-</span> Colyseus server on Bun, Next.js web app, shared Zod protocol; CI runs 267 server and 275 web tests.</li>
+</ul>
+<h2>SKILLS</h2>
+<ul>
+<li><span class="d">-</span> Machine learning &amp; CV: Python, PyTorch, Ultralytics YOLO, RT-DETR/RF-DETR, scikit-learn, TensorFlow/Keras, OpenCV, ONNX Runtime; evaluation with precision/recall, mAP and error analysis</li>
+<li><span class="d">-</span> Data: pandas, NumPy, Matplotlib, SQL (intermediate: MySQL, SQLite), Excel, dataset annotation and QA</li>
+<li><span class="d">-</span> Software: FastAPI (basic), Flask (intermediate), Next.js/React (intermediate), TypeScript, Kotlin, PHP/Laravel, Docker (intermediate), Git/GitHub Actions, Google Cloud Platform, Linux</li>
+<li><span class="d">-</span> LLM &amp; automation: OpenAI, Anthropic and Gemini APIs, prompt engineering, AI agent tools (Hermes Agent, OpenClaw), Google Apps Script, REST APIs</li>
+<li><span class="d">-</span> Soft skills: communication, teamwork, problem solving, technical documentation, self-learning</li>
+<li><span class="d">-</span> Languages: Indonesian (native), English (B2, upper-intermediate)</li>
+</ul>
+<h2>EDUCATION</h2>
+<div class="row"><h3>Bachelor of Computer Science (S.Kom), GPA 3.81/4.00</h3><span class="meta">2021 - 2025</span></div>
+<p class="org">Universitas Lambung Mangkurat</p>
+<h2>PUBLICATIONS</h2>
+<ul>
+<li><span class="d">-</span> M. Z. Muttaqin et al. "Benchmarking Multi-View Tree-Level Oil Palm Bunch Counting Under a Fixed Detector." IEEE ICIC 2026. First author.</li>
+<li><span class="d">-</span> M. Z. Muttaqin, F. Indriani, A. Farmadi, T. H. Saragih. "Benchmarking Deep Learning Architectures for Static Chess Position Classification." IEEE ICIC 2025. First author.</li>
+<li><span class="d">-</span> F. Indriani, S. W. Saputro, M. Z. Muttaqin et al. "SawitMVC: A multi-view oil palm fruit bunch dataset for detection and counting." Data in Brief, 2026.</li>
+<li><span class="d">-</span> F. Indriani, I. Budiman, D. Kartini, R. A. Nugroho, M. Z. Muttaqin, M. R. Faisal. "Few-shot personalized postprandial glucose prediction with model-agnostic neighbor fusion." Artificial Intelligence in Health, 2026.</li>
+</ul>
+<h2>CERTIFICATIONS &amp; ACTIVITIES</h2>
+<ul>
+<li><span class="d">-</span> Presenter, IEEE ICIC 2025 &amp; 2026 | Alibaba Cloud Certified Developer (2023) | MSIB AI for Jobs, Orbit Future Academy (2023)</li>
+<li><span class="d">-</span> Data Visualization, Dicoding (2024) | Junior Office Operator, LSP Telematika (2025) | IELTS Preparation course (certificate of completion), Titik Nol English Course, Oct-Nov 2026</li>
+</ul>
+</body>
+</html>

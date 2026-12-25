@@ -1,20 +1,33 @@
 "use client";
+import { useEffect } from "react";
 
 export default function ThemeToggle() {
+  // The header is transparent over the sky and needs a solid ground once the page scrolls.
+  useEffect(() => {
+    const onScroll = () => document.querySelector(".bar").classList.toggle("stuck", window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   const toggle = () => {
     const root = document.documentElement;
     const cur = root.getAttribute("data-theme");
     const dark = cur === "dark" || (!cur && matchMedia("(prefers-color-scheme: dark)").matches);
     const next = dark ? "light" : "dark";
-    root.setAttribute("data-theme", next);
-    try { localStorage.setItem("theme", next); } catch {}
+    const apply = () => {
+      root.setAttribute("data-theme", next);
+      try { localStorage.setItem("theme", next); } catch {}
+    };
+    if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) apply();
+    else document.startViewTransition(apply);
   };
+
+  // Both words are rendered; CSS shows the theme the button switches to, so the server markup never mismatches.
   return (
-    <button className="theme" type="button" onClick={toggle} aria-label="Switch between light and dark theme" title="Light / dark">
-      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
-        <circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" strokeWidth="1.5" />
-        <path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor" />
-      </svg>
+    <button className="theme" type="button" onClick={toggle}>
+      <span className="to-night">Night</span>
+      <span className="to-day">Day</span>
     </button>
   );
 }

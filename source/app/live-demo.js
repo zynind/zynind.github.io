@@ -6,7 +6,7 @@ const ORT_CDN = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ORT_VER}/dist/`;
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || "";
 const MODEL_URL = `${BASE}/models/ffb-detector-yolo26n.onnx`;
 const NAMES = ["B1", "B2", "B3", "B4"]; // SawitMVC ripeness grades, B1 ripe -> B4 unripe
-const VARS = { B1: "var(--b1)", B2: "var(--b2)", B3: "var(--b3)", B4: "var(--b4)", Bunch: "var(--palm-box)" };
+const VARS = { B1: "var(--b1)", B2: "var(--b2)", B3: "var(--b3)", B4: "var(--b4)", Bunch: "var(--any-bunch)" };
 const SAMPLES = [5, 4, 1, 2, 3].map((i) => ({ key: `palm-${i}`, src: `${BASE}/samples/palm-${i}.jpg`, thumb: `${BASE}/samples/palm-${i}-thumb.jpg` }));
 const S = 640;
 
@@ -115,12 +115,16 @@ export default function LiveDemo() {
   const [conf, setConf] = useState(0.25);
   const [agnostic, setAgnostic] = useState(false);
   const [drag, setDrag] = useState(false);
+  const [cacheState, setCacheState] = useState("loading"); // loading | ready | failed
   const imgRef = useRef(null);
   const fileRef = useRef(null);
   const liveRef = useRef(false);
 
   useEffect(() => {
-    fetch(`${BASE}/samples/detections.json`).then((r) => r.json()).then(setCache).catch(() => {});
+    fetch(`${BASE}/samples/detections.json`)
+      .then((r) => { if (!r.ok) throw new Error(); return r.json(); })
+      .then((data) => { setCache(data); setCacheState("ready"); })
+      .catch(() => setCacheState("failed"));
   }, []);
 
   const run = useCallback(async () => {
@@ -130,13 +134,21 @@ export default function LiveDemo() {
     try {
       const r = await infer(img, setProgress);
       setLiveResult(r); setStatus("idle");
-    } catch (e) { setError(e.message || String(e)); setStatus("error"); }
+    } catch {
+      liveRef.current = false; setLive(false); setStatus("error");
+      setError("The model did not load. Check your connection, then press Run it live again.");
+    }
   }, []);
 
   const goLive = () => { liveRef.current = true; setLive(true); run(); };
-  const pick = (s) => { setLiveResult(null); setSample(s.key); setImgSrc(s.src); };
+  const pick = (s) => {
+    if (s.key === sample) return;
+    setError(""); setLiveResult(null); setSample(s.key); setImgSrc(s.src);
+  };
   const onFile = (f) => {
-    if (!f || !f.type.startsWith("image/")) return;
+    if (!f) return;
+    if (!f.type.startsWith("image/")) { setError("That file is not an image. Choose a JPG or PNG photo."); return; }
+    setError("");
     liveRef.current = true; setLive(true);
     setLiveResult(null); setSample(null); setImgSrc(URL.createObjectURL(f));
   };
@@ -157,20 +169,21 @@ export default function LiveDemo() {
         onDragLeave={() => setDrag(false)}
         onDrop={(e) => { e.preventDefault(); setDrag(false); onFile(e.dataTransfer.files[0]); }}
       >
-        <img ref={imgRef} src={imgSrc} alt="Oil palm tree photographed from the ground" crossOrigin="anonymous"
-          onLoad={() => liveRef.current && run()} />
+        <img ref={imgRef} src={imgSrc} alt="Oil palm tree photographed from the ground" width="810" height="1080" loading="lazy"
+          crossOrigin="anonymous" onLoad={() => liveRef.current && run()}
+          onError={() => setError("This photo could not be opened. Choose a sample tree, or try a JPG or PNG.")} />
         {result && (
-          <svg viewBox={`0 0 ${result.w} ${result.h}`} preserveAspectRatio="xMidYMid meet" className="boxes" key={imgSrc + conf + agnostic + result.live}>
+          <svg viewBox={`0 0 ${result.w} ${result.h}`} preserveAspectRatio="xMidYMid meet" className="boxes" aria-hidden="true" key={imgSrc + result.live}>
             {dets.map((d, i) => {
               const [x1, y1, x2, y2] = d.box, col = VARS[d.label];
               const fs = Math.max(13, result.w / 42), sw = Math.max(3, result.w / 260);
               const ty = y1 - fs * 1.45 < 0 ? y1 : y1 - fs * 1.45;
               return (
                 <g key={i} style={{ animationDelay: `${i * 0.06}s` }} className="det">
-                  <rect x={x1} y={y1} width={x2 - x1} height={y2 - y1} fill="none" stroke="rgb(0 0 0 / 0.55)" strokeWidth={sw * 2.4} rx="3" />
-                  <rect x={x1} y={y1} width={x2 - x1} height={y2 - y1} fill="none" stroke={col} strokeWidth={sw} rx="3" />
-                  <rect x={x1} y={ty} width={fs * (d.label.length * 0.62 + 2.9)} height={fs * 1.45} fill={col} rx="2" />
-                  <text x={x1 + fs * 0.35} y={ty + fs * 1.08} fontSize={fs} fill="#111" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
+                  <rect x={x1} y={y1} width={x2 - x1} height={y2 - y1} fill="none" stroke="rgb(11 20 48 / 0.6)" strokeWidth={sw * 2.4} />
+                  <rect x={x1} y={y1} width={x2 - x1} height={y2 - y1} fill="none" stroke={col} strokeWidth={sw} />
+                  <rect x={x1} y={ty} width={fs * (d.label.length * 0.62 + 2.9)} height={fs * 1.45} fill={col} />
+                  <text x={x1 + fs * 0.35} y={ty + fs * 1.08} fontSize={fs} fill="#0b1430" fontWeight="700" fontFamily="'Zen Kaku Gothic New', sans-serif">
                     {d.label} {d.score.toFixed(2)}
                   </text>
                 </g>
@@ -182,21 +195,30 @@ export default function LiveDemo() {
           <button className="btn run" type="button" onClick={goLive}>Run it live (9.8 MB, once)</button>
         )}
         {status === "loading" && (
-          <div className="veil">{progress < 1 ? `Downloading model… ${Math.round(progress * 100)}%` : "Starting the model…"}<i style={{ width: `${progress * 100}%` }} /></div>
+          <div className="veil" role="status">{progress < 1 ? `Downloading the model, ${Math.round(progress * 100)}%` : "Starting the model…"}<i style={{ width: `${progress * 100}%` }} /></div>
         )}
-        {status === "running" && <div className="veil">Detecting…</div>}
+        {status === "running" && <div className="veil" role="status">Detecting…</div>}
         {drag && <div className="veil">Drop the photo to run it</div>}
       </div>
 
       <div className="panel">
+        {error && <p className="err" role="alert">{error}</p>}
+        {cacheState === "failed" && !liveResult && (
+          <p className="err" role="alert">The saved results for the sample trees did not load. Press “Run it live” to detect in your browser, or reload the page.</p>
+        )}
+
         <div className="readout" aria-live="polite">
           <div><b>{result ? dets.length : "–"}</b><span>{agnostic ? "bunches" : "graded bunches"}</span></div>
           <div><b>{result?.live ? Math.round(result.ms) : "–"}</b><span>ms per photo</span></div>
-          <div><b className="small-b">{result?.live ? result.backend : "Cached"}</b><span>{result?.live ? "on your device" : "until you run it"}</span></div>
+          <div>
+            <b>{result?.live ? result.backend : result ? "Saved" : "–"}</b>
+            <span>{result?.live ? "on your device" : result ? "computed ahead" : cacheState === "loading" ? "loading results" : "not run yet"}</span>
+          </div>
         </div>
+        {result && dets.length === 0 && <p className="empty">No bunches at this confidence. Lower the threshold to see weaker detections.</p>}
 
         <div className={`dist${agnostic ? " dim" : ""}`}>
-          <div className="label">Per grade</div>
+          <p className="group-title">Bunches per grade</p>
           {NAMES.map((k, i) => (
             <div className="bar-row" key={k}>
               <span>{k}</span>
@@ -207,36 +229,34 @@ export default function LiveDemo() {
         </div>
 
         <div className="seg" role="group" aria-label="Output">
-          <button type="button" aria-pressed={!agnostic} onClick={() => setAgnostic(false)}>Grade B1–B4</button>
+          <button type="button" aria-pressed={!agnostic} onClick={() => setAgnostic(false)}>Grade B1 to B4</button>
           <button type="button" aria-pressed={agnostic} onClick={() => setAgnostic(true)}>Bunches only</button>
         </div>
         <label className="slider">
-          <span>Confidence ≥ {conf.toFixed(2)}</span>
+          <span>Minimum confidence: {conf.toFixed(2)}</span>
           <input type="range" min="0.1" max="0.9" step="0.05" value={conf} onChange={(e) => setConf(Number(e.target.value))} />
         </label>
 
         <div>
-          <div className="label">Sample trees</div>
+          <p className="group-title">Sample trees</p>
           <div className="trees">
             {SAMPLES.map((s, i) => (
               <button key={s.key} type="button" aria-pressed={sample === s.key} onClick={() => pick(s)} aria-label={`Sample tree ${i + 1}`} disabled={busy}>
-                <img src={s.thumb} alt="" />
+                <img src={s.thumb} alt="" width="120" height="160" loading="lazy" />
               </button>
             ))}
             <button type="button" className="up" aria-pressed={sample === null} onClick={() => fileRef.current.click()} disabled={busy}>Your photo</button>
-            <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => onFile(e.target.files[0])} />
+            <input ref={fileRef} type="file" accept="image/*" aria-label="Upload your own tree photo" hidden onChange={(e) => { onFile(e.target.files[0]); e.target.value = ""; }} />
           </div>
         </div>
 
-        {error && <p className="err">{error}</p>}
-        <div className="limits">
+        <p className="limits">
           <strong>Where it fails.</strong> Small bunches high in the crown get missed in photos taken from far away, and neighbouring
           grades get mixed up: a red, ripe bunch sometimes comes out B2.
-        </div>
+        </p>
         <p className="fine">
           Boxes for the sample trees are computed ahead with the same model, so nothing downloads until you press Run. Live runs use
-          WebGPU where available, WebAssembly otherwise; uploaded photos are not sent anywhere. Same model and post-processing as
-          the <a href="https://github.com/muhammad-zainal-muttaqin/sawit-vision-api" target="_blank" rel="noreferrer">Sawit Vision API</a>.
+          WebGPU where available and WebAssembly otherwise. Your photo stays on your device.
         </p>
       </div>
     </div>

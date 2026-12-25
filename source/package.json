@@ -8,6 +8,8 @@
     "start": "npx serve out -p 3456"
   },
   "dependencies": {
+    "@fontsource/dela-gothic-one": "^6.0.0",
+    "@fontsource/zen-kaku-gothic-new": "^6.0.0",
     "next": "^15.5.29",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

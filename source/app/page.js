@@ -1,40 +1,48 @@
+import Scene from "./scene";
 import LiveDemo from "./live-demo";
 import ThemeToggle from "./theme-toggle";
-import { links, proof, cases, cards, software, publications, experience, tools, archive } from "../data/site";
+import { grass } from "../lib/scene.mjs";
+import {
+  links, pipeline, research, congcard, featured, smaller, older, publications, experience, tools,
+} from "../data/site";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || "";
+const CV = `${BASE}/cv/Muhammad-Zainal-Muttaqin-CV.pdf`;
+
+// The hero leaves a gap for the path, so a shifted second copy closes it.
+const FOOT_GRASS = `${grass()}<g transform="translate(410 0)">${grass()}</g><path fill="var(--field-2)" d="M0 892Q210 878 430 890T860 886T1270 891T1600 884V910H0Z"/>`;
 
 function Ext({ href, className, children }) {
-  const internal = href.startsWith("#");
-  return internal
-    ? <a className={className} href={href}>{children}</a>
-    : <a className={className} href={href} target="_blank" rel="noreferrer">{children}</a>;
+  if (href.startsWith("#")) return <a className={className} href={href}>{children}</a>;
+  return <a className={className} href={href} target="_blank" rel="noreferrer">{children}</a>;
 }
 
-function Links({ items }) {
+function Chart({ chart }) {
   return (
-    <div className="links">
-      {items.map((l) => <Ext key={l.href} href={l.href}>{l.label}</Ext>)}
-    </div>
-  );
-}
-
-function SecHead({ label, title, id, children }) {
-  return (
-    <div className="sec-head">
-      <span className="label">{label}</span>
-      <h2 id={id}>{title}</h2>
-      {children && <p>{children}</p>}
-    </div>
+    <figure className="chart">
+      <figcaption>{chart.title}</figcaption>
+      <ul>
+        {chart.rows.map((r) => (
+          <li key={r.label}>
+            <span>{r.label}</span>
+            <b>{r.value}%</b>
+            <i aria-hidden="true" className={r.weak ? "weak" : undefined} style={{ width: `${r.value}%` }} />
+          </li>
+        ))}
+      </ul>
+      <p>{chart.note}</p>
+    </figure>
   );
 }
 
 export default function Home() {
   return (
     <>
+      <a className="skip" href="#main">Skip to content</a>
+
       <header className="bar">
         <div className="wrap">
-          <a className="mark" href="#top">M. Zainal Muttaqin</a>
+          <a className="mark" href="#main">M. Zainal Muttaqin</a>
           <nav aria-label="Sections">
             <a href="#demo">Demo</a>
             <a href="#work">Work</a>
@@ -42,219 +50,233 @@ export default function Home() {
             <a href="#about">About</a>
           </nav>
           <ThemeToggle />
-          <a className="btn" href={`${BASE}/cv/Muhammad-Zainal-Muttaqin-CV.pdf`} target="_blank" rel="noreferrer">CV (PDF)</a>
+          <a className="cv-link" href={CV} target="_blank" rel="noreferrer">CV</a>
         </div>
       </header>
 
-      <main id="top">
+      <main id="main" tabIndex={-1}>
         <div className="hero">
-          <div className="wrap grid">
-            <div className="text">
-              <div className="eyebrow">
-                <span className="label">Computer vision</span>
-                <span className="label">Banjarbaru, Indonesia</span>
-              </div>
-              <h1>I teach computers to count oil palm fruit <em>from phone photos.</em></h1>
-              <p className="lede">
-                I’m Muhammad Zainal Muttaqin, a research assistant at Universitas Lambung Mangkurat. I collect and label field data, train
-                and benchmark detectors, and turn the results into tools people use: an API, a model that runs in your browser, and the
-                Android app our lab collects data with.
-              </p>
-              <span className="status"><i aria-hidden="true" />Open to AI/ML, data and software roles. Indonesia, remote or abroad.</span>
-              <div className="ctas">
-                <a className="btn" href="#demo">Try the detector</a>
-                <Ext className="btn ghost" href={links.linkedin}>LinkedIn</Ext>
-                <Ext className="btn ghost" href={links.github}>GitHub</Ext>
-                <a className="btn ghost" href={`${BASE}/cv/Muhammad-Zainal-Muttaqin-CV.pdf`} target="_blank" rel="noreferrer">CV</a>
-                <Ext className="btn ghost" href={links.scholar}>Scholar</Ext>
-              </div>
-              <div className="proof">
-                {proof.map((p) => <div key={p.big}><b>{p.big}</b><span>{p.small}</span></div>)}
-              </div>
+          <div className="hero-text wrap">
+            <h1>I teach phones to count palm fruit.</h1>
+            <p>I’m Muhammad Zainal Muttaqin, a computer vision research assistant at Universitas Lambung Mangkurat, Indonesia.</p>
+            <div className="actions">
+              <a className="btn primary" href="#demo">Try the detector</a>
+              <a className="btn on-sky" href={CV} target="_blank" rel="noreferrer">Read the CV</a>
             </div>
-            <figure className="plate">
-              <img src={`${BASE}/thumbs/multiview.jpg`} width="800" height="500"
-                alt="Two side views of the same oil palm tree. Each fruit bunch has a numbered box; the same bunch has the same colour in both views." />
-              <figcaption>
-                One tree, four sides: <span className="num">13</span> unique bunches linked across views. Same colour means same bunch.
-                Tree <span className="num">DAMIMAS_A21B_0140</span>.
-              </figcaption>
-              <div className="scale" role="img" aria-label="Ripeness grades from B1, ripe, to B4, unripe">
-                <span className="s1">B1 <small>ripe</small></span><span className="s2">B2</span><span className="s3">B3</span><span className="s4">B4 <small>unripe</small></span>
-              </div>
-            </figure>
           </div>
+          <Scene />
         </div>
 
         <section id="demo" aria-labelledby="demo-h">
           <div className="wrap">
-            <SecHead label="Live demo" title="Grade a palm tree in your browser." id="demo-h">
-              A YOLO26n detector I trained on SawitMVC finds each fruit bunch and grades it from B1 (ripe) to B4 (unripe). The sample
-              trees come from a November 2026 field capture the model never saw in training. Run it live and it works on your own photo
-              too, on your device, so the photo never leaves it.
-            </SecHead>
+            <div className="head">
+              <h2 id="demo-h">Grade a palm tree in your browser</h2>
+              <p>
+                A YOLO26n detector I trained on SawitMVC finds each fruit bunch and grades it from B1 (ripe) to B4 (unripe). The
+                sample trees come from a November 2026 field capture that the model never saw in training. You can also run it
+                on your own photo.
+              </p>
+            </div>
             <LiveDemo />
           </div>
         </section>
 
         <section id="work" aria-labelledby="work-h">
           <div className="wrap">
-            <SecHead label="Selected work" title="From field photos to a count per tree." id="work-h">
-              Three projects that make one pipeline: the counting research, the service that serves the model, and the app used to
-              collect and label the data.
-            </SecHead>
+            <div className="head">
+              <h2 id="work-h">From field photos to a count per tree</h2>
+              <p>Three projects that make one pipeline: label the trees, count their bunches, serve the model.</p>
+            </div>
 
-            {cases.map((c) => (
-              <article className="case" key={c.title}>
-                <div className="meta">
-                  <span className="label tag">{c.tag}</span>
-                  <span className="mono">{c.org}</span>
-                  <span className="who">{c.who}</span>
-                </div>
-                <div className="body">
-                  <h3>{c.title}</h3>
-                  <dl>
-                    <dt>Problem</dt><dd>{c.problem}</dd>
-                    <dt>What I did</dt><dd>{c.did}</dd>
-                    <dt>Result</dt><dd>{c.result}</dd>
-                  </dl>
-                  <div className="stack">{c.stack}</div>
-                  <Links items={c.links} />
-                </div>
-                <figure>
-                  {c.chart ? (
-                    <div className="chart" role="img"
-                      aria-label={`${c.chart.title}: ${c.chart.rows.map((r) => `${r.label} ${r.value}%`).join(", ")}`}>
-                      <h4>{c.chart.title}</h4>
-                      <div className="hbar">
-                        {c.chart.rows.map((r) => (
-                          <div className="row" key={r.label}>
-                            <div className="lab">{r.label} <b>{r.value}%</b></div>
-                            <div className="track"><div className={`fill${r.weak ? " weak" : ""}`} style={{ width: `${r.value}%` }} /></div>
-                          </div>
-                        ))}
-                      </div>
-                      <p className="note">{c.chart.note}</p>
+            <div className="sheet">
+              <div className="sheet-head" aria-hidden="true">
+                <span>Step</span><span>Picture</span><span>Action</span><span>Notes</span>
+              </div>
+              <ol>
+                {pipeline.map((p) => (
+                  <li className="shot" key={p.step}>
+                    <p className="step">{p.step}</p>
+                    <div className="picture">
+                      {p.chart ? <Chart chart={p.chart} /> : (
+                        <figure>
+                          <img src={`${BASE}${p.img.src}`} alt={p.img.alt} width="800" height="500" loading="lazy" />
+                          <figcaption>{p.img.caption}</figcaption>
+                        </figure>
+                      )}
                     </div>
-                  ) : (
-                    <>
-                      <img src={`${BASE}${c.img.src}`} alt={c.img.alt} loading="lazy" width="800" height="500" />
-                      <figcaption>{c.img.caption}</figcaption>
-                    </>
-                  )}
-                </figure>
-              </article>
-            ))}
-
-            <div className="cards">
-              {cards.map((c) => (
-                <article className="card" key={c.title}>
-                  <span className="label">{c.tag}</span>
-                  <h3>{c.title}</h3>
-                  <p>{c.text}</p>
-                  <div className="fig num">{c.fig}</div>
-                  <div className="figcap">{c.figcap}</div>
-                  <Links items={c.links} />
-                </article>
-              ))}
+                    <div className="action">
+                      <h3>{p.title}</h3>
+                      <p className="who">{p.who}</p>
+                      <h4>Problem</h4>
+                      <p>{p.problem}</p>
+                      <h4>What I did</h4>
+                      <p>{p.did}</p>
+                    </div>
+                    <div className="notes">
+                      <h4>Result</h4>
+                      <p>{p.result}</p>
+                      <h4>Stack</h4>
+                      <p>{p.stack}</p>
+                      <ul className="links">
+                        {p.links.map((l) => <li key={l.label}><Ext href={l.href}>{l.label}</Ext></li>)}
+                      </ul>
+                    </div>
+                  </li>
+                ))}
+              </ol>
             </div>
+          </div>
+        </section>
 
-            <div className="sub-head">
-              <span className="label">Software</span>
-              <h2>Web apps and automation.</h2>
-            </div>
-            <ul className="soft">
-              {software.map((s) => (
-                <li key={s.title}>
-                  <h4>{s.title}</h4>
-                  <Links items={s.links} />
-                  <p>{s.text}</p>
-                  <span className="mono">{s.stack}</span>
+        <section aria-labelledby="research-h" className="follow">
+          <div className="wrap">
+            <h2 id="research-h">More research</h2>
+            <ul className="ruled research">
+              {research.map((r) => (
+                <li key={r.title}>
+                  <h3>{r.title}</h3>
+                  <p>{r.text}</p>
                 </li>
               ))}
             </ul>
           </div>
         </section>
 
-        <section id="papers" aria-labelledby="papers-h" className="tight">
+        <section aria-labelledby="play-h">
           <div className="wrap">
-            <SecHead label="Publications" title="Papers" id="papers-h" />
-            <ol className="pubs">
+            <h2 id="play-h">Other projects</h2>
+
+            <article className="congcard">
+              <a className="frame" href={congcard.live} target="_blank" rel="noreferrer" tabIndex={-1} aria-hidden="true">
+                <img src={`${BASE}${congcard.img.src}`} alt={congcard.img.alt} width="800" height="500" loading="lazy" />
+              </a>
+              <div>
+                <h3>{congcard.title}</h3>
+                <p>{congcard.text}</p>
+                <p className="stack">{congcard.stack}</p>
+                <div className="actions">
+                  <a className="btn solid" href={congcard.live} target="_blank" rel="noreferrer">Play CongCard</a>
+                  <a className="btn line" href={congcard.code} target="_blank" rel="noreferrer">Read the code</a>
+                </div>
+              </div>
+            </article>
+
+            <ul className="ruled featured">
+              {featured.map((f) => (
+                <li key={f.title}>
+                  <img src={`${BASE}${f.img.src}`} alt={f.img.alt} width="800" height="500" loading="lazy" />
+                  <div>
+                    <h3>{f.title}</h3>
+                    <p>{f.text}</p>
+                    <a className="go" href={f.href} target="_blank" rel="noreferrer">{f.action}</a>
+                  </div>
+                </li>
+              ))}
+            </ul>
+
+            <ul className="smaller">
+              {smaller.map((s) => (
+                <li key={s.title}>
+                  <h3>{s.title}</h3>
+                  <p>{s.text}</p>
+                  <p className="stack">{s.stack}</p>
+                  {s.link && <a className="go" href={s.link.href} target="_blank" rel="noreferrer">{s.link.label}</a>}
+                </li>
+              ))}
+              <li>
+                <h3>NLP class project, 2023</h3>
+                <p>{older.text}</p>
+                <a className="go" href={older.href} target="_blank" rel="noreferrer">{older.label}</a>
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <section id="papers" aria-labelledby="papers-h">
+          <div className="wrap">
+            <h2 id="papers-h">Papers</h2>
+            <ol className="ruled papers">
               {publications.map((p) => (
                 <li key={p.title}>
-                  <span className="venue">{p.venue}</span>
-                  <span className="cite">
-                    {p.href ? <a className="t" href={p.href} target="_blank" rel="noreferrer">{p.title}</a> : <span className="t">{p.title}</span>}
-                    <span className="a">{p.authors.map(([n, me], i) => (me ? <b key={i}>{n}</b> : <span key={i}>{n}</span>))}</span>
-                    {p.first && <span className="role">1st author</span>}
-                  </span>
+                  <p className="venue">{p.venue}{p.first && <strong>First author</strong>}</p>
+                  <div>
+                    {p.href
+                      ? <a className="title" href={p.href} target="_blank" rel="noreferrer">{p.title}</a>
+                      : <p className="title">{p.title}</p>}
+                    <p className="authors">{p.authors.map(([n, me]) => (me ? <b key={n}>{n}</b> : <span key={n}>{n}</span>))}</p>
+                  </div>
                 </li>
               ))}
             </ol>
           </div>
         </section>
 
-        <section id="about" aria-labelledby="about-h" className="tight">
+        <section id="about" aria-labelledby="about-h">
           <div className="wrap">
-            <SecHead label="About" title="Experience and tools" id="about-h" />
+            <div className="head">
+              <h2 id="about-h">About</h2>
+              <p>
+                I collect and label field data, train and benchmark detectors, and turn the results into tools people can use. I check
+                results carefully and report where models fail. I have about one year of full-time research experience, and I’m looking
+                for AI/ML, data or software roles in Indonesia, remote or abroad.
+              </p>
+            </div>
+
             <div className="about">
-              <div className="cv">
-                <ol>
+              <div>
+                <h3>Experience and education</h3>
+                <ol className="ruled experience">
                   {experience.map((e) => (
                     <li key={e.title}>
-                      <span className="when">{e.when}</span>
-                      <div><b>{e.title}</b> · {e.org}<p>{e.text}</p></div>
+                      <p className="when">{e.when}</p>
+                      <h4>{e.title}</h4>
+                      <p className="org">{e.org}</p>
+                      <p>{e.text}</p>
                     </li>
                   ))}
                 </ol>
               </div>
-              <div className="tools">
-                <h3>What I use, and where</h3>
-                <dl>
-                  {tools.map((t) => (
-                    <div key={t.group}>
-                      <dt>{t.group}</dt>
-                      <dd>{t.items}<small>{t.where}</small></dd>
-                    </div>
-                  ))}
-                </dl>
+              <div>
+                <h3 id="tools-h">What I use, and where</h3>
+                <table aria-labelledby="tools-h">
+                  <thead>
+                    <tr><th scope="col">Tools</th><th scope="col">Used in</th></tr>
+                  </thead>
+                  <tbody>
+                    {tools.map(([what, where]) => (
+                      <tr key={what}><td>{what}</td><td>{where}</td></tr>
+                    ))}
+                  </tbody>
+                </table>
+                <p className="also">
+                  I speak Indonesian (native) and English (B2). I presented at IEEE ICIC 2025 and 2026, and I hold the Alibaba Cloud
+                  Certified Developer certificate (2023).
+                </p>
               </div>
             </div>
-
-            <details className="archive">
-              <summary>Everything else <span>{archive.length} smaller projects</span></summary>
-              <table className="arch">
-                <tbody>
-                  {archive.map((a) => (
-                    <tr key={a.title}>
-                      <td>{a.year}</td>
-                      <td><strong>{a.title}.</strong> {a.text}</td>
-                      <td><span className="links"><Ext href={a.href}>{a.label}</Ext></span></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </details>
           </div>
         </section>
       </main>
 
-      <footer id="contact">
-        <div className="wrap">
-          <span className="label">Contact</span>
-          <h2>Hiring for computer vision, ML or data work? I’d like to hear about it.</h2>
-          <div className="ctas">
-            <a className="btn" href={`mailto:${links.email}`}>Email me</a>
-            <Ext className="btn ghost" href={links.linkedin}>LinkedIn</Ext>
-            <a className="btn ghost" href={`${BASE}/cv/Muhammad-Zainal-Muttaqin-CV.pdf`} target="_blank" rel="noreferrer">Download CV</a>
-            <Ext className="btn ghost" href={links.github}>GitHub</Ext>
+      <footer>
+        <svg className="foot-grass" viewBox="0 815 1600 93" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"
+          dangerouslySetInnerHTML={{ __html: FOOT_GRASS }} />
+        <div className="ground">
+          <div className="wrap">
+            <h2>Hiring for computer vision, ML or data work?</h2>
+            <p className="ask">Write to me at <a href={`mailto:${links.email}`}>{links.email}</a>. My phone number is on the CV.</p>
+            <div className="actions">
+              <a className="btn primary" href={`mailto:${links.email}`}>Email me</a>
+              <Ext className="btn on-sky" href={links.linkedin}>LinkedIn</Ext>
+              <Ext className="btn on-sky" href={links.scholar}>Scholar</Ext>
+              <Ext className="btn on-sky" href={links.github}>GitHub</Ext>
+              <a className="btn on-sky" href={CV} target="_blank" rel="noreferrer">CV</a>
+            </div>
+            <div className="fine">
+              <p><Ext href={links.source}>Source code of this site</Ext></p>
+              <p>Field photos are shared with permission. The opening scene is original artwork drawn in code.</p>
+            </div>
           </div>
-          <p className="reach">
-            Or write to <a href={`mailto:${links.email}`}>{links.email}</a>. My phone number is on the CV.
-          </p>
-          <p className="fine">
-            Site source on <Ext href={links.source}>GitHub</Ext>. Field photos from the Damimas block, shared with permission.
-          </p>
         </div>
       </footer>
     </>
