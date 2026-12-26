@@ -179,10 +179,10 @@ export default function LiveDemo() {
               const ty = y1 - fs * 1.45 < 0 ? y1 : y1 - fs * 1.45;
               return (
                 <g key={i} style={{ animationDelay: `${i * 0.06}s` }} className="det">
-                  <rect x={x1} y={y1} width={x2 - x1} height={y2 - y1} fill="none" stroke="rgb(36 17 27 / 0.55)" strokeWidth={sw * 2} />
+                  <rect x={x1} y={y1} width={x2 - x1} height={y2 - y1} fill="none" stroke="rgb(15 26 69 / 0.55)" strokeWidth={sw * 2} />
                   <rect x={x1} y={y1} width={x2 - x1} height={y2 - y1} fill="none" stroke={col} strokeWidth={sw} />
                   <rect x={x1} y={ty} width={fs * (d.label.length * 0.62 + 2.9)} height={fs * 1.45} fill={col} />
-                  <text x={x1 + fs * 0.35} y={ty + fs * 1.08} fontSize={fs} fill="#24111b" fontWeight="650" fontFamily="'Ysabeau Office Variable', sans-serif">
+                  <text x={x1 + fs * 0.35} y={ty + fs * 1.08} fontSize={fs} fill="#0f1a45" fontWeight="650" fontFamily="'Ysabeau Office Variable', sans-serif">
                     {d.label} {d.score.toFixed(2)}
                   </text>
                 </g>

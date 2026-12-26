@@ -1,6 +1,7 @@
 import LiveDemo from "./live-demo";
 import ThemeToggle from "./theme-toggle";
 import TreeWall from "./tree-wall";
+import Motion from "./motion";
 import detections from "../public/samples/detections.json";
 import {
   links, pipeline, research, congcard, featured, smaller, publications, experience, tools,
@@ -32,6 +33,9 @@ function Chart({ chart }) {
   );
 }
 
+// Above the heading, or beside it where the screen is wide enough.
+const STARS = [[6, 5], [17, 8], [29, 3], [41, 7], [53, 4], [66, 8], [79, 3], [94, 6], [63, 58], [71, 74], [90, 88], [97, 47]];
+
 const overlap = (a, b) => {
   const w = Math.min(a[2], b[2]) - Math.max(a[0], b[0]), h = Math.min(a[3], b[3]) - Math.max(a[1], b[1]);
   const inter = Math.max(0, w) * Math.max(0, h);
@@ -51,7 +55,7 @@ function Detections({ sample, alt, caption }) {
         <svg viewBox="0 0 810 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           {kept.map(({ box: [x1, y1, x2, y2], cls }) => (
             <g key={`${x1}-${y1}`}>
-              <rect x={x1} y={y1} width={x2 - x1} height={y2 - y1} />
+              <rect x={x1} y={y1} width={x2 - x1} height={y2 - y1} pathLength="1" />
               <text x={x1} y={y1 - 9}>B{cls + 1}</text>
             </g>
           ))}
@@ -66,8 +70,11 @@ export default function Home() {
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>
+      <div id="sky" aria-hidden="true" />
+      <div id="sun" aria-hidden="true" />
 
-      <header className="bar wrap">
+      <header className="top">
+        <div className="bar wrap">
         <a className="mark" href="#main">Muhammad Zainal Muttaqin</a>
         <nav aria-label="Sections">
           <a href="#work">Work</a>
@@ -76,6 +83,7 @@ export default function Home() {
           <a href={CV} target="_blank" rel="noreferrer">CV</a>
           <ThemeToggle />
         </nav>
+        </div>
       </header>
 
       <main id="main" tabIndex={-1}>
@@ -103,7 +111,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="work" aria-labelledby="work-h">
+        <section id="work" data-sky="1" aria-labelledby="work-h">
           <div className="wrap">
             <h2 id="work-h">From field photos to a count per tree</h2>
             {pipeline.map((p) => (
@@ -150,7 +158,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section aria-labelledby="software-h">
+        <section data-sky="2" aria-labelledby="software-h">
           <div className="wrap">
             <h2 id="software-h">Software</h2>
             <article className="congcard">
@@ -192,7 +200,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="papers" aria-labelledby="papers-h">
+        <section id="papers" data-sky="3" aria-labelledby="papers-h">
           <div className="wrap split">
             <h2 id="papers-h">Papers</h2>
             <ol className="papers">
@@ -210,7 +218,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="about" aria-labelledby="about-h">
+        <section id="about" data-sky="4" aria-labelledby="about-h">
           <div className="wrap split">
             <h2 id="about-h">About</h2>
             <div className="about">
@@ -252,6 +260,10 @@ export default function Home() {
       </main>
 
       <footer className="room">
+        <div className="moon" aria-hidden="true">
+          <div id="moon" />
+          {STARS.map(([x, y]) => <i key={x} className={y > 10 ? "side" : undefined} style={{ left: `${x}%`, top: `${y}%` }} />)}
+        </div>
         <div className="wrap">
           <h2>Hiring for computer vision, ML or data work?</h2>
           <a className="mail" href={`mailto:${links.email}`}>{links.email}</a>
@@ -268,6 +280,7 @@ export default function Home() {
           </p>
         </div>
       </footer>
+      <Motion />
     </>
   );
 }
