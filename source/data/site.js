@@ -11,12 +11,12 @@ const dataInBrief = "https://www.sciencedirect.com/science/article/pii/S23523409
 
 export const pipeline = [
   {
-    step: "Label",
     title: "PalmAnnotate",
     who: "ULM SawitMVC lab, 2026. I wrote the code.",
+    lead: "An annotation tool that records which boxes show the same bunch. We used it to build the SawitMVC dataset.",
     problem: "Multi-view labels need more than boxes. Annotators have to say which box on side 2 is the same bunch as a box on side 3.",
     did: "I built an offline browser app to fix YOLO boxes, link the same bunch across neighbouring sides and export one JSON file per tree. Then I rebuilt it as an Android app for field work, with camera capture, an Orbbec depth camera over USB, GPS and on-device detection.",
-    result: "We used it to build the SawitMVC dataset. CI builds the Android app and releases it as an APK (v0.3.77, October 2026).",
+    more: "CI builds the Android app and releases it as an APK (v0.3.77, October 2026).",
     stack: "JavaScript, Kotlin, Jetpack Compose, Room, Hilt, ONNX Runtime, GitHub Actions",
     links: [
       { label: "Dataset on Hugging Face", href: links.dataset },
@@ -29,12 +29,12 @@ export const pipeline = [
     },
   },
   {
-    step: "Count",
     title: "Counting bunches per tree, not per photo",
     who: "Universitas Lambung Mangkurat, 2026. First author, IEEE ICIC 2026.",
+    lead: "With correct detections, the counter is within ±1 bunch per grade for 96.1% of trees. With real detections that drops to 71.6%, so the detector is the bottleneck.",
     problem: "Each tree is photographed from 4 or 8 sides, so one bunch shows up in several photos. Adding up the detections overcounts by about 1.8×.",
     did: "I compared 29 hand-written de-duplication rules with SVM and random-forest counters on 953 trees from two plantations, keeping the detector fixed. I also wrote audits that caught inconsistent cross-view links in the ground truth, which led to fixes on 48 trees.",
-    result: "With correct detections, the counter is within ±1 bunch per grade for 96.1% of trees. With real YOLO detections that drops to 71.6%, and all 15 detector and counter pairs land between 64% and 72%. The detector is the bottleneck.",
+    more: "All 15 detector and counter pairs land between 64% and 72%.",
     stack: "Python, Ultralytics YOLO26, scikit-learn, pandas",
     links: [{ label: "Dataset on Hugging Face", href: links.dataset }],
     chart: {
@@ -48,18 +48,18 @@ export const pipeline = [
     },
   },
   {
-    step: "Serve",
     title: "Sawit Vision API",
     who: "Personal project, 2026. Solo.",
+    lead: "My detector as a service that runs without PyTorch, at 37 ms per photo on an Apple M1 with CoreML.",
     problem: "A research checkpoint is not something a farm app or another team can call.",
     did: "I wrapped my detector in a FastAPI service, exported it to ONNX and rewrote letterboxing and NMS in NumPy, so it runs without PyTorch. Requests are logged to SQLite, CI tests it on real field photos, and it ships as a Docker image.",
-    result: "37 ms per photo on an Apple M1 with CoreML. On 568 new field photos the YOLO26n model put 2 boxes on ground or trunk, where the older YOLOv8n put 216.",
+    more: "On 568 new field photos the YOLO26n model put 2 boxes on ground or trunk, where the older YOLOv8n put 216.",
     stack: "Python, ONNX Runtime, FastAPI, SQLite, pytest, Docker, GitHub Actions",
     links: [{ label: "Try the same model above", href: "#demo" }],
-    img: {
-      src: "/thumbs/sawit-api.jpg",
-      alt: "Oil palm tree with each fruit bunch boxed and graded from B1 to B4",
-      caption: "API output on a field photo the model never saw.",
+    detections: {
+      sample: "palm-4",
+      alt: "Oil palm with four fruit bunches boxed and graded",
+      caption: "Detector output on a field photo the model never saw.",
     },
   },
 ];
@@ -85,7 +85,7 @@ export const congcard = {
   stack: "TypeScript, Bun, Colyseus, Next.js, React, Zustand, three.js, Zod, next-intl",
   live: "https://congcard.vercel.app",
   code: "https://github.com/zynind/congcard",
-  img: { src: "/thumbs/congcard.jpg", alt: "CongCard start page with the private room form" },
+  img: { src: "/thumbs/congcard.webp", alt: "CongCard start page with the private room form" },
 };
 
 export const featured = [
@@ -94,7 +94,7 @@ export const featured = [
     text: "1,008 practice packages for the Indonesian civil-service exam (SKD), with explanations. A deterministic Python generator builds them and a separate quality gate audits them.",
     href: "https://tryout-skd.pages.dev",
     action: "Open the tryout",
-    img: { src: "/thumbs/tryout-skd.jpg", alt: "SKD tryout web app" },
+    img: { src: "/thumbs/tryout-skd.webp", alt: "SKD tryout web app" },
   },
   {
     title: "Anime Live Schedule",
@@ -108,7 +108,7 @@ export const featured = [
     text: "Translates long text and subtitle files with an OpenAI-compatible, Anthropic or Gemini model. It splits the file, runs the parts in parallel, retries failures, and keeps your API key in the browser.",
     href: "https://translation-txt.vercel.app/",
     action: "Translate a file",
-    img: { src: "/thumbs/translation.jpg", alt: "TranslationTXT web app" },
+    img: { src: "/thumbs/translation.webp", alt: "TranslationTXT web app" },
   },
 ];
 
@@ -152,13 +152,12 @@ export const smaller = [
     text: "Captures a report sheet as an image, sends it to WhatsApp on a schedule and logs each send. It replaced a manual daily step. A collaboration project.",
     stack: "Google Apps Script, REST",
   },
+  {
+    title: "NLP class project, 2023",
+    text: "A text classification web app.",
+    link: { label: "Open the class project", href: "https://sistem-pintar-nlp.vercel.app" },
+  },
 ];
-
-export const older = {
-  text: "A text classification web app from an NLP class in 2023.",
-  label: "Open the NLP class project",
-  href: "https://sistem-pintar-nlp.vercel.app",
-};
 
 export const publications = [
   {

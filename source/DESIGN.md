@@ -1,41 +1,39 @@
 # Design direction
 
-Reading this as: a personal portfolio for hiring managers and research collaborators, in the language of anime background art and production sheets. Dial: ENERGY 3 / RHYTHM 3 / MOTION 2.
+A personal portfolio for hiring managers and research collaborators. It should feel like a well-hung exhibition: real photographs, one typeface, a lot of room, and detail only when asked for.
 
 ## Idea
 
-An anime film opens on a place before it shows a person. This site opens on an oil palm block in South Kalimantan: big summer cumulus, the Meratus hills, one tree, one person holding up a phone. The fruit bunches get boxed and graded, which is the actual work. The scene is original artwork drawn in code (`lib/scene.mjs`); no existing character, show or studio artwork is used.
+The page opens on the research problem itself. One real oil palm from SawitMVC, photographed from four sides, has 16 boxes but only 7 bunches. Picking a bunch shows it again in the other photos. Everything after that stays quiet.
 
-The case studies are laid out as a storyboard sheet (picture, action, notes), because they are one real sequence: label the tree, count its bunches, serve the model.
+## What the research said
+
+- People judge a page within 50 ms, and prefer low complexity in a familiar layout (Tuch et al. 2012, Google Research). So: name top left, navigation top right, work, papers, about, contact.
+- White space reads as prestige and trust (Pracejus, Olsen and O'Guinn 2006). So: wide margins, no cards, no boxes around content.
+- Reviewed personal and studio sites (Paco Coursey, Emil Kowalski, Louis Paquet, Rauno Freiberg, Pentagram, Instrument and others) use one or two families, few sizes, a neutral ground and large real images. So: one family, one accent, method details behind "How I built it".
 
 ## Colour
 
-| Token | Day | Night | Reason |
+| Token | Light | Dark | Reason |
 |---|---|---|---|
-| sky | `#1b5fbf` | `#0d1546` | The top of the painted sky; hero ground and links |
-| paper | `#f4f9fd` | `#0c1230` | Cloud white by day, night sky by night |
-| ink | `#12234a` | `#e9eefc` | Navy line colour, as in cel line art; never pure black |
-| leaf | `#17694a` | `#6fcf9f` | Palm fronds; secondary surfaces |
-| ripe (accent) | `#d8431f` | `#ff8a5c` | Ripe bunch; primary action only |
+| ground | `#ecefea` | `#1a0d14` | Pale lichen, cooler than paper, so the greens in the photos stay true |
+| ink | `#24111b` | `#f1eaec` | Skin of an unripe bunch, almost black |
+| accent | `#8c1d40` | `#f29ab0` | Ripe bunch; the one button, link underlines, the weak number |
+| room | `#24111b` | `#24111b` | Dark ground for the detector and the footer in both themes |
 
-B1 to B4 (`#e8502b`, `#f0a63a`, `#a9bf3f`, `#3f9a63`) are data colours for ripeness grades. They appear only where a grade is shown.
+B1 to B4 colours are data colours and appear only in the detector.
 
 ## Type
 
-- Display: Dela Gothic One. A Japanese poster face, used the way a title card is: few words, large, flat colour.
-- Text: Zen Kaku Gothic New (400, 500, 700). Same type culture, calm at reading size.
-- No monospace labels, no tracked uppercase labels.
+Ysabeau Office, one variable family. Garamond proportions without serifs: formal at 300 in large sizes, plain at 400 in text, with lining figures for results. Sizes: 17, 20, 24, 28 px, then the two display sizes.
 
 ## Layout
 
-- Hero: full-bleed scene, title set in the open sky on the left, tree on the right.
-- Demo: a working tool, wide.
-- Storyboard: ruled sheet with picture, action and notes columns. Stacks on phones.
-- Other sections are lists and tables sized to their content, not card grids.
-- Left aligned throughout. Corners: 4px on controls, 0 on pictures and sheets.
+- Three-column grid on wide screens; headings hang in the first column for Papers and About.
+- The opening photos run edge to edge. Everything else keeps the margin.
+- Corners: 2px on controls, 0 on pictures. No shadows.
 
 ## Motion
 
-- The scene moves like a held anime shot: clouds drift, fronds sway, boxes lock onto bunches once. A visible pause button stops it. `prefers-reduced-motion` shows a still.
-- The theme switch changes the scene from day to night. That is the one showpiece transition.
-- Nothing else animates on scroll.
+- On load the boxes draw themselves once, photo by photo.
+- Selecting a bunch fades the others. Theme change crossfades. Nothing loops and nothing animates on scroll.

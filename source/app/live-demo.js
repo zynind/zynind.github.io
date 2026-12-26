@@ -158,7 +158,6 @@ export default function LiveDemo() {
   const dets = result ? decode(result.cands, conf, agnostic) : [];
   const graded = result ? (agnostic ? decode(result.cands, conf, false) : dets) : [];
   const counts = NAMES.map((k) => graded.filter((d) => d.label === k).length);
-  const maxCount = Math.max(1, ...counts);
   const busy = status === "loading" || status === "running";
 
   return (
@@ -176,14 +175,14 @@ export default function LiveDemo() {
           <svg viewBox={`0 0 ${result.w} ${result.h}`} preserveAspectRatio="xMidYMid meet" className="boxes" aria-hidden="true" key={imgSrc + result.live}>
             {dets.map((d, i) => {
               const [x1, y1, x2, y2] = d.box, col = VARS[d.label];
-              const fs = Math.max(13, result.w / 42), sw = Math.max(3, result.w / 260);
+              const fs = Math.max(14, result.w / 36), sw = Math.max(2.5, result.w / 300);
               const ty = y1 - fs * 1.45 < 0 ? y1 : y1 - fs * 1.45;
               return (
                 <g key={i} style={{ animationDelay: `${i * 0.06}s` }} className="det">
-                  <rect x={x1} y={y1} width={x2 - x1} height={y2 - y1} fill="none" stroke="rgb(11 20 48 / 0.6)" strokeWidth={sw * 2.4} />
+                  <rect x={x1} y={y1} width={x2 - x1} height={y2 - y1} fill="none" stroke="rgb(36 17 27 / 0.55)" strokeWidth={sw * 2} />
                   <rect x={x1} y={y1} width={x2 - x1} height={y2 - y1} fill="none" stroke={col} strokeWidth={sw} />
                   <rect x={x1} y={ty} width={fs * (d.label.length * 0.62 + 2.9)} height={fs * 1.45} fill={col} />
-                  <text x={x1 + fs * 0.35} y={ty + fs * 1.08} fontSize={fs} fill="#0b1430" fontWeight="700" fontFamily="'Zen Kaku Gothic New', sans-serif">
+                  <text x={x1 + fs * 0.35} y={ty + fs * 1.08} fontSize={fs} fill="#24111b" fontWeight="650" fontFamily="'Ysabeau Office Variable', sans-serif">
                     {d.label} {d.score.toFixed(2)}
                   </text>
                 </g>
@@ -207,26 +206,24 @@ export default function LiveDemo() {
           <p className="err" role="alert">The saved results for the sample trees did not load. Press “Run it live” to detect in your browser, or reload the page.</p>
         )}
 
-        <div className="readout" aria-live="polite">
-          <div><b>{result ? dets.length : "–"}</b><span>{agnostic ? "bunches" : "graded bunches"}</span></div>
-          <div><b>{result?.live ? Math.round(result.ms) : "–"}</b><span>ms per photo</span></div>
-          <div>
-            <b>{result?.live ? result.backend : result ? "Saved" : "–"}</b>
-            <span>{result?.live ? "on your device" : result ? "computed ahead" : cacheState === "loading" ? "loading results" : "not run yet"}</span>
-          </div>
+        <div aria-live="polite">
+          <p className="total"><b>{result ? dets.length : "–"}</b> {dets.length === 1 ? "bunch" : "bunches"} found</p>
+          <p className="fine">
+            {result?.live ? `Ran on your device in ${Math.round(result.ms)} ms with ${result.backend}.`
+              : result ? "Saved result, computed ahead with the same model."
+              : cacheState === "loading" ? "Loading the saved result." : "Not run yet."}
+          </p>
+          {result && dets.length === 0 && <p className="empty">No bunches at this confidence. Lower the threshold to see weaker detections.</p>}
         </div>
-        {result && dets.length === 0 && <p className="empty">No bunches at this confidence. Lower the threshold to see weaker detections.</p>}
 
-        <div className={`dist${agnostic ? " dim" : ""}`}>
-          <p className="group-title">Bunches per grade</p>
+        <dl className={`grades${agnostic ? " dim" : ""}`}>
           {NAMES.map((k, i) => (
-            <div className="bar-row" key={k}>
-              <span>{k}</span>
-              <span className="track"><span className="fill" style={{ width: `${(counts[i] / maxCount) * 100}%`, background: VARS[k] }} /></span>
-              <span>{result ? counts[i] : "–"}</span>
+            <div key={k} style={{ borderColor: VARS[k] }}>
+              <dt>{k}</dt>
+              <dd>{result ? counts[i] : "–"}</dd>
             </div>
           ))}
-        </div>
+        </dl>
 
         <div className="seg" role="group" aria-label="Output">
           <button type="button" aria-pressed={!agnostic} onClick={() => setAgnostic(false)}>Grade B1 to B4</button>
@@ -250,13 +247,9 @@ export default function LiveDemo() {
           </div>
         </div>
 
-        <p className="limits">
-          <strong>Where it fails.</strong> Small bunches high in the crown get missed in photos taken from far away, and neighbouring
-          grades get mixed up: a red, ripe bunch sometimes comes out B2.
-        </p>
         <p className="fine">
-          Boxes for the sample trees are computed ahead with the same model, so nothing downloads until you press Run. Live runs use
-          WebGPU where available and WebAssembly otherwise. Your photo stays on your device.
+          It misses small bunches high in the crown when the photo is taken from far away, and it can confuse neighbouring grades.
+          Your photo stays on your device.
         </p>
       </div>
     </div>

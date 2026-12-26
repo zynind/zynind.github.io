@@ -1,16 +1,13 @@
-import Scene from "./scene";
 import LiveDemo from "./live-demo";
 import ThemeToggle from "./theme-toggle";
-import { grass } from "../lib/scene.mjs";
+import TreeWall from "./tree-wall";
+import detections from "../public/samples/detections.json";
 import {
-  links, pipeline, research, congcard, featured, smaller, older, publications, experience, tools,
+  links, pipeline, research, congcard, featured, smaller, publications, experience, tools,
 } from "../data/site";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || "";
 const CV = `${BASE}/cv/Muhammad-Zainal-Muttaqin-CV.pdf`;
-
-// The hero leaves a gap for the path, so a shifted second copy closes it.
-const FOOT_GRASS = `${grass()}<g transform="translate(410 0)">${grass()}</g><path fill="var(--field-2)" d="M0 892Q210 878 430 890T860 886T1270 891T1600 884V910H0Z"/>`;
 
 function Ext({ href, className, children }) {
   if (href.startsWith("#")) return <a className={className} href={href}>{children}</a>;
@@ -23,14 +20,44 @@ function Chart({ chart }) {
       <figcaption>{chart.title}</figcaption>
       <ul>
         {chart.rows.map((r) => (
-          <li key={r.label}>
-            <span>{r.label}</span>
+          <li key={r.label} className={r.weak ? "weak" : undefined}>
             <b>{r.value}%</b>
-            <i aria-hidden="true" className={r.weak ? "weak" : undefined} style={{ width: `${r.value}%` }} />
+            <span>{r.label}</span>
+            <i aria-hidden="true"><i style={{ width: `${r.value}%` }} /></i>
           </li>
         ))}
       </ul>
-      <p>{chart.note}</p>
+      <p className="fine">{chart.note}</p>
+    </figure>
+  );
+}
+
+const overlap = (a, b) => {
+  const w = Math.min(a[2], b[2]) - Math.max(a[0], b[0]), h = Math.min(a[3], b[3]) - Math.max(a[1], b[1]);
+  const inter = Math.max(0, w) * Math.max(0, h);
+  return inter / ((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter);
+};
+
+// Same threshold and per-grade NMS as the browser demo, applied to the saved candidates at build time.
+function Detections({ sample, alt, caption }) {
+  const kept = [];
+  for (const c of detections[sample].cands.filter((c) => c.score >= 0.25).sort((a, b) => b.score - a.score)) {
+    if (kept.every((k) => k.cls !== c.cls || overlap(k.box, c.box) <= 0.45)) kept.push(c);
+  }
+  return (
+    <figure>
+      <div className="detected">
+        <img src={`${BASE}/samples/${sample}.jpg`} alt={alt} width="810" height="1080" loading="lazy" />
+        <svg viewBox="0 0 810 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          {kept.map(({ box: [x1, y1, x2, y2], cls }) => (
+            <g key={`${x1}-${y1}`}>
+              <rect x={x1} y={y1} width={x2 - x1} height={y2 - y1} />
+              <text x={x1} y={y1 - 9}>B{cls + 1}</text>
+            </g>
+          ))}
+        </svg>
+      </div>
+      <figcaption className="fine">{caption}</figcaption>
     </figure>
   );
 }
@@ -40,41 +67,36 @@ export default function Home() {
     <>
       <a className="skip" href="#main">Skip to content</a>
 
-      <header className="bar">
-        <div className="wrap">
-          <a className="mark" href="#main">M. Zainal Muttaqin</a>
-          <nav aria-label="Sections">
-            <a href="#demo">Demo</a>
-            <a href="#work">Work</a>
-            <a href="#papers">Papers</a>
-            <a href="#about">About</a>
-          </nav>
+      <header className="bar wrap">
+        <a className="mark" href="#main">Muhammad Zainal Muttaqin</a>
+        <nav aria-label="Sections">
+          <a href="#work">Work</a>
+          <a href="#papers">Papers</a>
+          <a href="#about">About</a>
+          <a href={CV} target="_blank" rel="noreferrer">CV</a>
           <ThemeToggle />
-          <a className="cv-link" href={CV} target="_blank" rel="noreferrer">CV</a>
-        </div>
+        </nav>
       </header>
 
       <main id="main" tabIndex={-1}>
         <div className="hero">
-          <div className="hero-text wrap">
+          <div className="wrap">
             <h1>I teach phones to count palm fruit.</h1>
-            <p>I’m Muhammad Zainal Muttaqin, a computer vision research assistant at Universitas Lambung Mangkurat, Indonesia.</p>
-            <div className="actions">
-              <a className="btn primary" href="#demo">Try the detector</a>
-              <a className="btn on-sky" href={CV} target="_blank" rel="noreferrer">Read the CV</a>
+            <div className="intro">
+              <p>I’m a computer vision research assistant at Universitas Lambung Mangkurat, Indonesia.</p>
+              <a className="btn" href="#demo">Try the detector</a>
             </div>
           </div>
-          <Scene />
+          <TreeWall />
         </div>
 
-        <section id="demo" aria-labelledby="demo-h">
+        <section id="demo" className="room" aria-labelledby="demo-h">
           <div className="wrap">
             <div className="head">
-              <h2 id="demo-h">Grade a palm tree in your browser</h2>
+              <h2 id="demo-h">Grade a palm in your browser</h2>
               <p>
-                A YOLO26n detector I trained on SawitMVC finds each fruit bunch and grades it from B1 (ripe) to B4 (unripe). The
-                sample trees come from a November 2026 field capture that the model never saw in training. You can also run it
-                on your own photo.
+                I trained this detector to find each fruit bunch and grade it from B1 (ripe) to B4 (unripe). It never saw these five trees
+                in training. You can also give it your own photo.
               </p>
             </div>
             <LiveDemo />
@@ -83,58 +105,44 @@ export default function Home() {
 
         <section id="work" aria-labelledby="work-h">
           <div className="wrap">
-            <div className="head">
-              <h2 id="work-h">From field photos to a count per tree</h2>
-              <p>Three projects that make one pipeline: label the trees, count their bunches, serve the model.</p>
-            </div>
-
-            <div className="sheet">
-              <div className="sheet-head" aria-hidden="true">
-                <span>Step</span><span>Picture</span><span>Action</span><span>Notes</span>
-              </div>
-              <ol>
-                {pipeline.map((p) => (
-                  <li className="shot" key={p.step}>
-                    <p className="step">{p.step}</p>
-                    <div className="picture">
-                      {p.chart ? <Chart chart={p.chart} /> : (
-                        <figure>
-                          <img src={`${BASE}${p.img.src}`} alt={p.img.alt} width="800" height="500" loading="lazy" />
-                          <figcaption>{p.img.caption}</figcaption>
-                        </figure>
-                      )}
-                    </div>
-                    <div className="action">
-                      <h3>{p.title}</h3>
-                      <p className="who">{p.who}</p>
-                      <h4>Problem</h4>
+            <h2 id="work-h">From field photos to a count per tree</h2>
+            {pipeline.map((p) => (
+              <article className={p.chart ? "case wide" : "case"} key={p.title}>
+                <div className="picture">
+                  {p.chart && <Chart chart={p.chart} />}
+                  {p.detections && <Detections {...p.detections} />}
+                  {p.img && (
+                    <figure>
+                      <img src={`${BASE}${p.img.src}`} alt={p.img.alt} width="800" height="500" loading="lazy" />
+                      <figcaption className="fine">{p.img.caption}</figcaption>
+                    </figure>
+                  )}
+                </div>
+                <div className="story">
+                  <h3>{p.title}</h3>
+                  <p className="fine">{p.who}</p>
+                  <p className="lead">{p.lead}</p>
+                  <ul className="links">
+                    {p.links.map((l) => <li key={l.label}><Ext href={l.href}>{l.label}</Ext></li>)}
+                  </ul>
+                  <details>
+                    <summary>How I built it<span className="sr-only">: {p.title}</span></summary>
+                    <div>
                       <p>{p.problem}</p>
-                      <h4>What I did</h4>
                       <p>{p.did}</p>
+                      <p>{p.more}</p>
+                      <p className="fine">{p.stack}</p>
                     </div>
-                    <div className="notes">
-                      <h4>Result</h4>
-                      <p>{p.result}</p>
-                      <h4>Stack</h4>
-                      <p>{p.stack}</p>
-                      <ul className="links">
-                        {p.links.map((l) => <li key={l.label}><Ext href={l.href}>{l.label}</Ext></li>)}
-                      </ul>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </div>
-        </section>
+                  </details>
+                </div>
+              </article>
+            ))}
 
-        <section aria-labelledby="research-h" className="follow">
-          <div className="wrap">
-            <h2 id="research-h">More research</h2>
-            <ul className="ruled research">
+            <h3 className="sub">More research</h3>
+            <ul className="research">
               {research.map((r) => (
                 <li key={r.title}>
-                  <h3>{r.title}</h3>
+                  <h4>{r.title}</h4>
                   <p>{r.text}</p>
                 </li>
               ))}
@@ -142,69 +150,60 @@ export default function Home() {
           </div>
         </section>
 
-        <section aria-labelledby="play-h">
+        <section aria-labelledby="software-h">
           <div className="wrap">
-            <h2 id="play-h">Other projects</h2>
-
+            <h2 id="software-h">Software</h2>
             <article className="congcard">
-              <a className="frame" href={congcard.live} target="_blank" rel="noreferrer" tabIndex={-1} aria-hidden="true">
-                <img src={`${BASE}${congcard.img.src}`} alt={congcard.img.alt} width="800" height="500" loading="lazy" />
-              </a>
+              <img src={`${BASE}${congcard.img.src}`} alt={congcard.img.alt} width="1600" height="1000" loading="lazy" />
+              <h3>{congcard.title}</h3>
               <div>
-                <h3>{congcard.title}</h3>
                 <p>{congcard.text}</p>
-                <p className="stack">{congcard.stack}</p>
-                <div className="actions">
-                  <a className="btn solid" href={congcard.live} target="_blank" rel="noreferrer">Play CongCard</a>
-                  <a className="btn line" href={congcard.code} target="_blank" rel="noreferrer">Read the code</a>
-                </div>
+                <p className="fine">{congcard.stack}</p>
+                <ul className="links">
+                  <li><Ext href={congcard.live}>Play CongCard</Ext></li>
+                  <li><Ext href={congcard.code}>Read the code</Ext></li>
+                </ul>
               </div>
             </article>
 
-            <ul className="ruled featured">
+            <ul className="featured">
               {featured.map((f) => (
                 <li key={f.title}>
-                  <img src={`${BASE}${f.img.src}`} alt={f.img.alt} width="800" height="500" loading="lazy" />
-                  <div>
-                    <h3>{f.title}</h3>
-                    <p>{f.text}</p>
-                    <a className="go" href={f.href} target="_blank" rel="noreferrer">{f.action}</a>
-                  </div>
+                  <img src={`${BASE}${f.img.src}`} alt={f.img.alt} width="960" height="600" loading="lazy" />
+                  <h3>{f.title}</h3>
+                  <p>{f.text}</p>
+                  <Ext className="go" href={f.href}>{f.action}</Ext>
                 </li>
               ))}
             </ul>
 
-            <ul className="smaller">
+            <ul className="index">
               {smaller.map((s) => (
                 <li key={s.title}>
                   <h3>{s.title}</h3>
-                  <p>{s.text}</p>
-                  <p className="stack">{s.stack}</p>
-                  {s.link && <a className="go" href={s.link.href} target="_blank" rel="noreferrer">{s.link.label}</a>}
+                  <div>
+                    <p>{s.text}</p>
+                    {s.stack && <p className="fine">{s.stack}</p>}
+                  </div>
+                  {s.link && <Ext className="go" href={s.link.href}>{s.link.label}</Ext>}
                 </li>
               ))}
-              <li>
-                <h3>NLP class project, 2023</h3>
-                <p>{older.text}</p>
-                <a className="go" href={older.href} target="_blank" rel="noreferrer">{older.label}</a>
-              </li>
             </ul>
           </div>
         </section>
 
         <section id="papers" aria-labelledby="papers-h">
-          <div className="wrap">
+          <div className="wrap split">
             <h2 id="papers-h">Papers</h2>
-            <ol className="ruled papers">
+            <ol className="papers">
               {publications.map((p) => (
                 <li key={p.title}>
-                  <p className="venue">{p.venue}{p.first && <strong>First author</strong>}</p>
-                  <div>
-                    {p.href
-                      ? <a className="title" href={p.href} target="_blank" rel="noreferrer">{p.title}</a>
-                      : <p className="title">{p.title}</p>}
-                    <p className="authors">{p.authors.map(([n, me]) => (me ? <b key={n}>{n}</b> : <span key={n}>{n}</span>))}</p>
-                  </div>
+                  <h3>{p.href ? <Ext href={p.href}>{p.title}</Ext> : p.title}</h3>
+                  <p>{p.authors.map(([n, me]) => {
+                    const name = n.replaceAll(". ", ".\u00a0"); // keep initials with the surname
+                    return me ? <b key={n}>{name}</b> : <span key={n}>{name}</span>;
+                  })}</p>
+                  <p className="fine">{p.venue}{p.first && ", first author"}</p>
                 </li>
               ))}
             </ol>
@@ -212,71 +211,61 @@ export default function Home() {
         </section>
 
         <section id="about" aria-labelledby="about-h">
-          <div className="wrap">
-            <div className="head">
-              <h2 id="about-h">About</h2>
-              <p>
-                I collect and label field data, train and benchmark detectors, and turn the results into tools people can use. I check
-                results carefully and report where models fail. I have about one year of full-time research experience, and I’m looking
-                for AI/ML, data or software roles in Indonesia, remote or abroad.
-              </p>
-            </div>
-
+          <div className="wrap split">
+            <h2 id="about-h">About</h2>
             <div className="about">
-              <div>
-                <h3>Experience and education</h3>
-                <ol className="ruled experience">
-                  {experience.map((e) => (
-                    <li key={e.title}>
-                      <p className="when">{e.when}</p>
+              <p className="lead">
+                I collect and label field data, train and benchmark detectors, and turn the results into tools people can use. I check
+                results carefully and report where models fail.
+              </p>
+              <p>
+                I have about one year of full-time research experience, and I’m looking for AI/ML, data or software roles in Indonesia,
+                remote or abroad. I speak Indonesian (native) and English (B2). I presented at IEEE ICIC 2025 and 2026, and I hold the
+                Alibaba Cloud Certified Developer certificate (2023).
+              </p>
+
+              <h3>Experience and education</h3>
+              <ol className="experience">
+                {experience.map((e) => (
+                  <li key={e.title}>
+                    <p className="fine">{e.when}</p>
+                    <div>
                       <h4>{e.title}</h4>
-                      <p className="org">{e.org}</p>
-                      <p>{e.text}</p>
-                    </li>
+                      <p>{e.org}</p>
+                      <p className="fine">{e.text}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+
+              <details>
+                <summary>Tools I use, and where</summary>
+                <dl className="tools">
+                  {tools.map(([what, where]) => (
+                    <div key={what}><dt>{what}</dt><dd>{where}</dd></div>
                   ))}
-                </ol>
-              </div>
-              <div>
-                <h3 id="tools-h">What I use, and where</h3>
-                <table aria-labelledby="tools-h">
-                  <thead>
-                    <tr><th scope="col">Tools</th><th scope="col">Used in</th></tr>
-                  </thead>
-                  <tbody>
-                    {tools.map(([what, where]) => (
-                      <tr key={what}><td>{what}</td><td>{where}</td></tr>
-                    ))}
-                  </tbody>
-                </table>
-                <p className="also">
-                  I speak Indonesian (native) and English (B2). I presented at IEEE ICIC 2025 and 2026, and I hold the Alibaba Cloud
-                  Certified Developer certificate (2023).
-                </p>
-              </div>
+                </dl>
+              </details>
             </div>
           </div>
         </section>
       </main>
 
-      <footer>
-        <svg className="foot-grass" viewBox="0 815 1600 93" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"
-          dangerouslySetInnerHTML={{ __html: FOOT_GRASS }} />
-        <div className="ground">
-          <div className="wrap">
-            <h2>Hiring for computer vision, ML or data work?</h2>
-            <p className="ask">Write to me at <a href={`mailto:${links.email}`}>{links.email}</a>. My phone number is on the CV.</p>
-            <div className="actions">
-              <a className="btn primary" href={`mailto:${links.email}`}>Email me</a>
-              <Ext className="btn on-sky" href={links.linkedin}>LinkedIn</Ext>
-              <Ext className="btn on-sky" href={links.scholar}>Scholar</Ext>
-              <Ext className="btn on-sky" href={links.github}>GitHub</Ext>
-              <a className="btn on-sky" href={CV} target="_blank" rel="noreferrer">CV</a>
-            </div>
-            <div className="fine">
-              <p><Ext href={links.source}>Source code of this site</Ext></p>
-              <p>Field photos are shared with permission. The opening scene is original artwork drawn in code.</p>
-            </div>
-          </div>
+      <footer className="room">
+        <div className="wrap">
+          <h2>Hiring for computer vision, ML or data work?</h2>
+          <a className="mail" href={`mailto:${links.email}`}>{links.email}</a>
+          <ul className="links">
+            <li><Ext href={links.linkedin}>LinkedIn</Ext></li>
+            <li><Ext href={links.scholar}>Google Scholar</Ext></li>
+            <li><Ext href={links.github}>GitHub</Ext></li>
+            <li><a href={CV} target="_blank" rel="noreferrer">CV</a></li>
+            <li><Ext href={links.source}>Source of this site</Ext></li>
+          </ul>
+          <p className="fine">
+            The four opening photos and their boxes come from the <Ext href={links.dataset}>SawitMVC dataset</Ext> (ULM Data Science Lab,
+            CC BY-NC 4.0). Other field photos are shared with permission.
+          </p>
         </div>
       </footer>
     </>
